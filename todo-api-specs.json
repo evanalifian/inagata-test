@@ -1,0 +1,516 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "todo api specs",
+    "description": "OpenAPi for todolist RESTful API",
+    "version": "1.0",
+    "contact": {
+      "name": "Evan Rafa Radya Alifian",
+      "email": "evanalifian@gmail.com",
+      "url": "evanalifian.vercel.app"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000/api",
+      "description": "Todo app RESTful API server"
+    }
+  ],
+  "tags": [
+    { "name": "Categories", "description": "Manajemen kategori tugas" },
+    { "name": "Tasks", "description": "Manajemen tugas" }
+  ],
+  "paths": {
+    "/categories": {
+      "post": {
+        "tags": ["Categories"],
+        "summary": "Menambah kategori baru",
+        "description": "Create new categories for todo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryRequest" },
+              "examples": {
+                "Programming": {
+                  "value": { "name": "Programming" }
+                },
+                "Artificial Inteligence": {
+                  "value": { "name": "Artificial Inteligence" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Data successfully created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status_code": {
+                      "type": "integer",
+                      "description": "response status code"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "HTTP Response message if data successfully created."
+                    },
+                    "data": { "$ref": "#/components/schemas/Category" }
+                  },
+                  "example": {
+                    "status_code": 201,
+                    "message": "Data successfully created",
+                    "data": {
+                      "id": 1,
+                      "name": "Programming",
+                      "created_at": "2025-01-01T10:00:00.000000Z",
+                      "updated_at": "2025-01-01T10:00:00.000000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "get": {
+        "tags": ["Categories"],
+        "summary": "Mengambil daftar kategori",
+        "responses": {
+          "200": {
+            "description": "Return all category list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status_code": {
+                      "type": "integer",
+                      "description": "response status code"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Category" }
+                    }
+                  },
+                  "example": {
+                    "status_code": 200,
+                    "data": [
+                      {
+                        "id": 1,
+                        "name": "Programming",
+                        "created_at": "2025-01-01T10:00:00.000000Z",
+                        "updated_at": "2025-01-01T10:00:00.000000Z"
+                      },
+                      {
+                        "id": 2,
+                        "name": "AI",
+                        "created_at": "2025-01-01T10:05:00.000000Z",
+                        "updated_at": "2025-01-01T10:05:00.000000Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks": {
+      "post": {
+        "tags": ["Tasks"],
+        "summary": "Membuat tugas baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TaskCreateRequest" },
+              "examples": {
+                "Create RESTful API": {
+                  "value": {
+                    "title": "Create RESTful API using Laravel 13.x",
+                    "description": "Tomorrow i must create RESTful API before exam.",
+                    "status": "to-do",
+                    "category_id": 1
+                  }
+                },
+                "Shopping": {
+                  "value": {
+                    "title": "Go shopping with her",
+                    "description": "Go shopping with her at indomaret",
+                    "status": "done",
+                    "category_id": 2
+                  }
+                },
+                "Training Model": {
+                  "value": {
+                    "title": "Training Model",
+                    "description": "training my new machine learning model",
+                    "status": "in-progress",
+                    "category_id": 3
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Task successfully created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Response status code"
+                    },
+                    "data": { "$ref": "#/components/schemas/Task" }
+                  }
+                },
+                "example": {
+                  "status_code": 201,
+                  "data": {
+                    "id": 1,
+                    "title": "Create RESTful API using Laravel 13.x",
+                    "description": "Tomorrow i must create RESTful API before exam.",
+                    "status": "to-do",
+                    "category_id": 1,
+                    "created_at": "2025-01-01T10:00:00.000000Z",
+                    "updated_at": "2025-01-01T10:00:00.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Mengambil daftar semua tugas",
+        "description": "Mengambil daftar semua tugas, dengan filter berdasarkan kategori atau status.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter berdasarkan status tugas.",
+            "schema": { "$ref": "#/components/schemas/TaskStatus" }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "required": false,
+            "description": "Filter berdasarkan kategori tugas.",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar tugas yang memenuhi kriteria.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Response status code"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Task" }
+                    }
+                  }
+                },
+                "example": {
+                  "status_code": 200,
+                  "data": [
+                    {
+                      "id": 1,
+                      "title": "Create RESTful API using Laravel 13.x",
+                      "description": "Tomorrow i must create RESTful API before exam.",
+                      "status": "to-do",
+                      "category_id": 1,
+                      "created_at": "2025-01-01T10:00:00.000000Z",
+                      "updated_at": "2025-01-01T10:00:00.000000Z"
+                    },
+                    {
+                      "id": 2,
+                      "title": "Training Model",
+                      "description": "training my new machine learning model",
+                      "status": "in-progress",
+                      "category_id": 3,
+                      "created_at": "2025-01-01T11:00:00.000000Z",
+                      "updated_at": "2025-01-01T11:00:00.000000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{id}": {
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Mengambil detail tugas berdasarkan ID",
+        "parameters": [{ "$ref": "#/components/parameters/TaskId" }],
+        "responses": {
+          "200": {
+            "description": "Tugas dengan detail lengkap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Response status code"
+                    },
+                    "data": { "$ref": "#/components/schemas/Task" }
+                  }
+                },
+                "example": {
+                  "status_code": 200,
+                  "data": {
+                    "id": 1,
+                    "title": "Create RESTful API using Laravel 13.x",
+                    "description": "Tomorrow i must create RESTful API before exam.",
+                    "status": "to-do",
+                    "category_id": 1,
+                    "created_at": "2025-01-01T10:00:00.000000Z",
+                    "updated_at": "2025-01-01T10:00:00.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Tasks"],
+        "summary": "Memperbarui informasi tugas berdasarkan ID",
+        "parameters": [{ "$ref": "#/components/parameters/TaskId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TaskUpdateRequest" },
+              "examples": {
+                "Update Title and Status": {
+                  "value": {
+                    "title": "Updated Title",
+                    "status": "in-progress"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tugas yang telah diperbarui.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Response status code"
+                    },
+                    "data": { "$ref": "#/components/schemas/Task" }
+                  }
+                },
+                "example": {
+                  "status_code": 200,
+                  "data": {
+                    "id": 1,
+                    "title": "Updated Title",
+                    "description": "Tomorrow i must create RESTful API before exam.",
+                    "status": "in-progress",
+                    "category_id": 1,
+                    "created_at": "2025-01-01T10:00:00.000000Z",
+                    "updated_at": "2025-01-02T08:30:00.000000Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      },
+      "delete": {
+        "tags": ["Tasks"],
+        "summary": "Menghapus tugas berdasarkan ID",
+        "parameters": [{ "$ref": "#/components/parameters/TaskId" }],
+        "responses": {
+          "200": {
+            "description": "Pesan konfirmasi penghapusan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status_code": {
+                      "type": "integer",
+                      "description": "Response status code"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Pesan konfirmasi penghapusan."
+                    }
+                  }
+                },
+                "example": {
+                  "status_code": 200,
+                  "message": "Data successfully deleted"
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "TaskId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "ID tugas.",
+        "schema": { "type": "integer" }
+      }
+    },
+    "schemas": {
+      "TaskStatus": {
+        "type": "string",
+        "enum": ["to-do", "in-progress", "done"]
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CategoryRequest": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2
+          }
+        }
+      },
+      "Task": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "description": { "type": "string", "nullable": true },
+          "status": { "$ref": "#/components/schemas/TaskStatus" },
+          "category_id": { "type": "integer" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "TaskCreateRequest": {
+        "type": "object",
+        "required": ["title", "status", "category_id"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Judul tugas, tidak boleh kosong."
+          },
+          "description": {
+            "type": "string",
+            "description": "Deskripsi tugas (opsional)."
+          },
+          "status": { "$ref": "#/components/schemas/TaskStatus" },
+          "category_id": {
+            "type": "integer",
+            "description": "ID kategori, harus merupakan kategori yang valid."
+          }
+        }
+      },
+      "TaskUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Judul tugas, tidak boleh kosong."
+          },
+          "description": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/TaskStatus" },
+          "category_id": {
+            "type": "integer",
+            "description": "ID kategori, harus merupakan kategori yang valid."
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "status_code": { "type": "integer" },
+          "message": { "type": "string" },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "Validasi input gagal (status bukan to-do/in-progress/done, title kosong, atau category_id tidak valid).",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+            "example": {
+              "status_code": 422,
+              "message": "Validation failed",
+              "errors": {
+                "status": ["The selected status is invalid."],
+                "category_id": ["The selected category id is invalid."]
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Data tidak ditemukan.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+            "example": {
+              "status_code": 404,
+              "message": "Data not found"
+            }
+          }
+        }
+      }
+    }
+  }
+}
