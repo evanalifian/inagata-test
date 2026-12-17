@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Task;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TaskController extends Controller
 {
@@ -28,7 +29,24 @@ class TaskController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            "title" => ["required", "min:1", "max:255"],
+            "description" => ["nullable"],
+            "status" => ["required", Rule::in(["to-do", "progress", "done"])],
+            "category_id" => ["required"]
+        ]);
+
+        $task = new Task;
+        $task->title = $request->title;
+        $task->description = $request->description;
+        $task->status = $request->status;
+        $task->category_id = $request->category_id;
+        $task->save();
+
+        return response()->json([
+            "status_code" => 201,
+            "data" => Task::where("title", $task->title)->first()
+        ], 201);
     }
 
     /**
