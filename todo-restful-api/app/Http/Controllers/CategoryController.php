@@ -28,7 +28,19 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            "name" => ["required", "max:255"]
+        ]);
+
+        $category = new Category;
+        $category->name = $request->name;
+        $category->save();
+
+        return response()->json([
+            "status_code" => 201,
+            "message" => "Data successfully created",
+            "data" => Category::where("name", $category->name)->first()
+        ], 201);
     }
 
     /**
