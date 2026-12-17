@@ -1,8 +1,21 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\TaskController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
-})->middleware('auth:sanctum');
+});
+
+// Category Route
+Route::controller(TaskController::class)->group(function () {
+    Route::get("/categories", "index");
+});
+
+// Task Route
+Route::controller(TaskController::class)->group(function () {
+    Route::get("/tasks", "index");
+    Route::get("/tasks/{id}", "show");
+});
