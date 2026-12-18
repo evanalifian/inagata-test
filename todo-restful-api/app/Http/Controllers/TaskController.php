@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Task;
+use Error;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -54,7 +55,15 @@ class TaskController extends Controller
      */
     public function show(string $id)
     {
-        return Task::find($id);
+        $task = Task::find($id);
+        if ($task) {
+            return $task;
+        } else {
+            return response()->json([
+                "status_code" => 404,
+                "message" => "Data not found"
+            ], 404);
+        }
     }
 
     /**
@@ -70,7 +79,33 @@ class TaskController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        try {
+            $task = Task::find($id);
+
+            $request->validate([
+                "title" => ["required", "min:1", "max:255"],
+                "description" => ["nullable"],
+                "status" => ["required", Rule::in(["to-do", "progress", "done"])],
+                "category_id" => ["required"]
+            ]);
+
+            $task->title = $request->title;
+            $task->description = $request->description;
+            $task->status = $request->status;
+            $task->category_id = $request->category_id;
+
+            $task->save();
+
+            return response()->json([
+                "status_code" => 200,
+                "data" => Task::where("title", $task->title)->first()
+            ], 201);
+        } catch (Error $e) {
+            return response()->json([
+                "status_code" => 404,
+                "message" => "Data not found"
+            ], 404);
+        }
     }
 
     /**
@@ -78,6 +113,18 @@ class TaskController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        try {
+            $flight = Task::find($id);
+            $flight->delete();
+            response()->json([
+                "status_code" => 200,
+                "message" => "Data soccessfully deleted"
+            ], 404);
+        } catch (Error $e) {
+            return response()->json([
+                "status_code" => 404,
+                "message" => "Data not found"
+            ], 404);
+        }
     }
 }
