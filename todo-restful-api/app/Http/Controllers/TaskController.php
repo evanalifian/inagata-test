@@ -14,7 +14,10 @@ class TaskController extends Controller
      */
     public function index()
     {
-        return Task::all();
+        return response()->json([
+            "status_code" => 200,
+            "data" => Task::all()
+        ], 200);
     }
 
     /**
@@ -38,7 +41,7 @@ class TaskController extends Controller
 
         return response()->json([
             "status_code" => 201,
-            "data" => Task::where("title", $task->title)->first()
+            "data" => $task
         ], 201);
     }
 
@@ -50,7 +53,10 @@ class TaskController extends Controller
         $task = Task::find($id);
 
         if ($task) {
-            return $task;
+            return response()->json([
+                "status_code" => 200,
+                "data" => $task
+            ], 200);
         } else {
             return response()->json([
                 "status_code" => 404,
@@ -69,17 +75,20 @@ class TaskController extends Controller
         if ($task) {
             $validated = $request->validate([
                 "title" => ["required", "min:1", "max:255"],
-                "status" => ["required", Rule::in(["to-do", "in-progress", "done"])]
+                "description" => ["nullable"],
+                "status" => ["required", Rule::in(["to-do", "in-progress", "done"])],
+                "category_id" => ["required"]
             ]);
 
             $task->title = $request->title;
+            $task->description = $request->description;
             $task->status = $request->status;
-
+            $task->category_id = $request->category_id;
             $task->save();
 
             return response()->json([
                 "status_code" => 200,
-                "data" => Task::where("title", $task->title)->first()
+                "data" => $task
             ], 200);
         } else {
             return response()->json([
@@ -100,7 +109,7 @@ class TaskController extends Controller
             $task->delete();
             return response()->json([
                 "status_code" => 200,
-                "message" => "Data soccessfully deleted"
+                "message" => "Data successfully deleted"
             ], 200);
         } else {
             return response()->json([
