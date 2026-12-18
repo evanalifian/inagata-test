@@ -22,7 +22,7 @@ class TaskController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             "title" => ["required", "min:1", "max:255"],
             "description" => ["nullable"],
             "status" => ["required", Rule::in(["to-do", "in-progress", "done"])],
@@ -48,6 +48,7 @@ class TaskController extends Controller
     public function show(string $id)
     {
         $task = Task::find($id);
+        
         if ($task) {
             return $task;
         } else {
