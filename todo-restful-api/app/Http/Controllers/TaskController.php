@@ -48,7 +48,7 @@ class TaskController extends Controller
     public function show(string $id)
     {
         $task = Task::find($id);
-        
+
         if ($task) {
             return $task;
         } else {
@@ -64,28 +64,24 @@ class TaskController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        try {
-            $task = Task::find($id);
+        $task = Task::find($id);
 
-            $request->validate([
+        if ($task) {
+            $validated = $request->validate([
                 "title" => ["required", "min:1", "max:255"],
-                "description" => ["nullable"],
-                "status" => ["required", Rule::in(["to-do", "progress", "done"])],
-                "category_id" => ["required"]
+                "status" => ["required", Rule::in(["to-do", "in-progress", "done"])]
             ]);
 
             $task->title = $request->title;
-            $task->description = $request->description;
             $task->status = $request->status;
-            $task->category_id = $request->category_id;
 
             $task->save();
 
             return response()->json([
                 "status_code" => 200,
                 "data" => Task::where("title", $task->title)->first()
-            ], 201);
-        } catch (Error $e) {
+            ], 200);
+        } else {
             return response()->json([
                 "status_code" => 404,
                 "message" => "Data not found"
