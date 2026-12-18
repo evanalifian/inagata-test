@@ -26,9 +26,9 @@ class TaskController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            "title" => ["required", "min:1", "max:255"],
-            "description" => ["nullable"],
-            "status" => ["required", Rule::in(["to-do", "in-progress", "done"])],
+            "title" => ["sometimes", "min:1", "max:255"],
+            "description" => ["sometimes", "nullable"],
+            "status" => ["sometimes", Rule::in(["to-do", "in-progress", "done"])],
             "category_id" => ["required"]
         ]);
 
@@ -74,10 +74,10 @@ class TaskController extends Controller
 
         if ($task) {
             $validated = $request->validate([
-                "title" => ["required", "min:1", "max:255"],
-                "description" => ["nullable"],
-                "status" => ["required", Rule::in(["to-do", "in-progress", "done"])],
-                "category_id" => ["required"]
+                "title" => ["sometimes", "min:1", "max:255"],
+                "description" => ["sometimes", "nullable"],
+                "status" => ["sometimes", Rule::in(["to-do", "in-progress", "done"])],
+                "category_id" => ["sometimes"]
             ]);
 
             $task->title = $request->title;
