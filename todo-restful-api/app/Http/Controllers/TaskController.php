@@ -18,14 +18,6 @@ class TaskController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
@@ -67,14 +59,6 @@ class TaskController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $id)
@@ -113,14 +97,15 @@ class TaskController extends Controller
      */
     public function destroy(string $id)
     {
-        try {
-            $flight = Task::find($id);
-            $flight->delete();
+        $task = Task::find($id);
+
+        if ($task) {
+            $task->delete();
             return response()->json([
                 "status_code" => 200,
                 "message" => "Data soccessfully deleted"
             ], 200);
-        } catch (Error $e) {
+        } else {
             return response()->json([
                 "status_code" => 404,
                 "message" => "Data not found"
