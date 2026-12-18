@@ -33,7 +33,7 @@ class TaskController extends Controller
         $request->validate([
             "title" => ["required", "min:1", "max:255"],
             "description" => ["nullable"],
-            "status" => ["required", Rule::in(["to-do", "progress", "done"])],
+            "status" => ["required", Rule::in(["to-do", "in-progress", "done"])],
             "category_id" => ["required"]
         ]);
 
@@ -116,10 +116,10 @@ class TaskController extends Controller
         try {
             $flight = Task::find($id);
             $flight->delete();
-            response()->json([
+            return response()->json([
                 "status_code" => 200,
                 "message" => "Data soccessfully deleted"
-            ], 404);
+            ], 200);
         } catch (Error $e) {
             return response()->json([
                 "status_code" => 404,
