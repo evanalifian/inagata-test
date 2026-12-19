@@ -12,7 +12,10 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        return Category::all();
+        return response()->json([
+            "status_code" => 200,
+            "data" => Category::all()
+        ], 200);
     }
 
     /**
@@ -23,7 +26,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             "name" => ["required", "min:2", "max:255"]
         ]);
-        
+
         $category = new Category;
         $category->name = $request->name;
         $category->save();

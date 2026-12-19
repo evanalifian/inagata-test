@@ -12,11 +12,18 @@ class TaskController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $status = $request->query("status");
+        $category_id = $request->query("category_id");
+        $task = Task::query()
+            ->when($status, fn ($q) => $q->where("status", $status))
+            ->when($category_id, fn ($q) => $q->where("category_id", $category_id))
+            ->get();
+
         return response()->json([
             "status_code" => 200,
-            "data" => Task::all()
+            "data" => $task
         ], 200);
     }
 
@@ -26,10 +33,10 @@ class TaskController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            "title" => ["sometimes", "min:1", "max:255"],
-            "description" => ["sometimes", "nullable"],
-            "status" => ["sometimes", Rule::in(["to-do", "in-progress", "done"])],
-            "category_id" => ["required"]
+            "title" => ["required", "string", "min:1", "max:255"],
+            "description" => ["nullable", "string"],
+            "status" => ["required", Rule::in(["to-do", "in-progress", "done"])],
+            "category_id" => ["required", "integer"]
         ]);
 
         $task = new Task;
@@ -74,10 +81,10 @@ class TaskController extends Controller
 
         if ($task) {
             $validated = $request->validate([
-                "title" => ["sometimes", "min:1", "max:255"],
-                "description" => ["sometimes", "nullable"],
-                "status" => ["sometimes", Rule::in(["to-do", "in-progress", "done"])],
-                "category_id" => ["sometimes"]
+                "title" => ["sometimes", "required", "string", "min:1", "max:255"],
+                "description" => ["sometimes", "nullable", "string"],
+                "status" => ["sometimes", "required", Rule::in(["to-do", "in-progress", "done"])],
+                "category_id" => ["sometimes", "required", "integer",]
             ]);
 
             $task->title = $request->title;
