@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string("title", 255);
             $table->text("description")->nullable();
             $table->enum("status", ["to-do", "in-progress", "done"]);
-            $table->integer("category_id");
+            $table->foreignId("category_id")->constrained("categories");
             $table->timestamps();
         });
     }
