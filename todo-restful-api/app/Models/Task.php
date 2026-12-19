@@ -8,5 +8,5 @@ use Illuminate\Database\Eloquent\Model;
 #[Table('tasks')]
 class Task extends Model
 {
-    //
+    protected $fillable = ["title", "description", "status", "category_id"];
 }
