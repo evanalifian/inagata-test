@@ -87,7 +87,7 @@ class TaskController extends Controller
                 "category_id" => ["sometimes", "required", "integer", "exists:categories.id"]
             ]);
 
-            $task->save($validated);
+            $task->update($validated);
 
             return response()->json([
                 "status_code" => 200,
