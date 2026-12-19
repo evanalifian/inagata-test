@@ -36,7 +36,7 @@ class TaskController extends Controller
             "title" => ["required", "string", "min:1", "max:255"],
             "description" => ["nullable", "string"],
             "status" => ["required", Rule::in(["to-do", "in-progress", "done"])],
-            "category_id" => ["required", "integer", "exists:categories.id"]
+            "category_id" => ["required", "integer", "exists:categories,id"]
         ]);
 
         $task = new Task;
@@ -84,7 +84,7 @@ class TaskController extends Controller
                 "title" => ["sometimes", "required", "string", "min:1", "max:255"],
                 "description" => ["sometimes", "nullable", "string"],
                 "status" => ["sometimes", "required", Rule::in(["to-do", "in-progress", "done"])],
-                "category_id" => ["sometimes", "required", "integer", "exists:categories.id"]
+                "category_id" => ["sometimes", "required", "integer", "exists:categories,id"]
             ]);
 
             $task->update($validated);
